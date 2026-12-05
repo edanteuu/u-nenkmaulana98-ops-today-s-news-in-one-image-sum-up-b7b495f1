@@ -26,21 +26,29 @@ GOLD = (176, 124, 22)
 GREY = (90, 90, 90)
 RULE = (180, 172, 155)
 
-FONT_DIR = "/usr/share/fonts/truetype/dejavu"
+FONT_DIRS = [
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts"),
+    "/usr/share/fonts/truetype/dejavu",
+    "/usr/share/fonts/truetype/noto",
+]
 
 
 def font(name, size):
-    path = os.path.join(FONT_DIR, name)
-    if not os.path.exists(path):
-        path = "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf"
-    return ImageFont.truetype(path, size)
+    for d in FONT_DIRS:
+        path = os.path.join(d, name)
+        if os.path.exists(path):
+            return ImageFont.truetype(path, size)
+    try:
+        return ImageFont.load_default(size=size)
+    except TypeError:
+        return ImageFont.load_default()
 
 
 SERIF_B = "DejaVuSerif-Bold.ttf"
 SERIF = "DejaVuSerif.ttf"
 SANS_B = "DejaVuSans-Bold.ttf"
 SANS = "DejaVuSans.ttf"
-SANS_I = "DejaVuSans-Oblique.ttf"
+SANS_I = "NotoSans-Italic.ttf"
 
 
 def wrap(draw, text, fnt, max_w):
