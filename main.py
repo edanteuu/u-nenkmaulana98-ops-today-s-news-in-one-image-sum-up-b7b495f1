@@ -77,7 +77,7 @@ def scene_ship(d, x, y, s):
                (x + s * 0.71, y + s * 0.47), (x + s * 0.29, y + s * 0.47)], fill=NAVY)
     d.rectangle([x + s * 0.42, y + s * 0.30, x + s * 0.58, y + s * 0.47], fill=NAVY)
     d.line([(x + s * 0.50, y + s * 0.30), (x + s * 0.50, y + s * 0.14)], fill=NAVY, width=3)
-    d.line([(x + s * 0.50, y + s * 0.14), (x + s * 0.62, y + s * 0.20)], fill=RED, width=3)
+    d.polygon([(x + s * 0.50, y + s * 0.12), (x + s * 0.64, y + s * 0.17), (x + s * 0.50, y + s * 0.22)], fill=RED)
     for r in (0.14, 0.24, 0.34):
         d.arc([x + s * (0.5 - r), y + s * (0.62 - r * 0.5), x + s * (0.5 + r), y + s * (0.62 + r * 0.5)],
               0, 180, fill=RED, width=2)
