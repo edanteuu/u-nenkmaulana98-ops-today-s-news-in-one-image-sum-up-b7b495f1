@@ -34,13 +34,17 @@ FONT_DIRS = [
 
 
 def font(name, size):
+    size = int(round(size))
     for d in FONT_DIRS:
         path = os.path.join(d, name)
         if os.path.exists(path):
-            return ImageFont.truetype(path, size)
+            try:
+                return ImageFont.truetype(path, size)
+            except Exception:
+                continue
     try:
         return ImageFont.load_default(size=size)
-    except TypeError:
+    except Exception:
         return ImageFont.load_default()
 
 
@@ -263,7 +267,7 @@ def main():
     lead_w = scene_x - margin - 16
     y = draw_text_block(d, margin, y, LEAD["headline"], font(SERIF_B, 34), lead_w, 40)
     y += 4
-    y = draw_text_block(d, margin, y, LEAD["body"], font(SANS, 16.5), lead_w, 22)
+    y = draw_text_block(d, margin, y, LEAD["body"], font(SANS, 17), lead_w, 23)
     d.text((margin, y + 3), LEAD["source"], font=font(SANS_I, 14), fill=GREY)
     lead_bottom = max(y + 26, y + 26)
     d.line([(margin, lead_bottom), (W - margin, lead_bottom)], fill=RULE, width=2)
@@ -282,7 +286,7 @@ def main():
         d.text((x, yy), card["kicker"], font=font(SANS_B, 13), fill=TEAL)
         hy = draw_text_block(d, x, yy + 18, card["headline"], font(SERIF_B, 19), text_w, 23)
         card["scene"](d, x + col_w - 68, yy + 10, 68)
-        by = draw_text_block(d, x, hy + 3, card["body"], font(SANS, 13.5), text_w, 17)
+        by = draw_text_block(d, x, hy + 3, card["body"], font(SANS, 14), text_w, 18)
         d.text((x, by + 2), card["source"], font=font(SANS_I, 12), fill=GREY)
         if row < 3:
             d.line([(x, yy + row_h - 7), (x + col_w, yy + row_h - 7)], fill=RULE, width=1)
