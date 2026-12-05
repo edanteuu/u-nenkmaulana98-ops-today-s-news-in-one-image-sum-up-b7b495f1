@@ -201,8 +201,8 @@ LEAD = {
 CARDS = [
     {"kicker": "SOUTH CHINA SEA", "headline": "China fires water cannon at Philippine vessel",
      "body": ("China's coast guard used water cannon against a Philippine vessel approaching "
-              "the research ship Tan Suo Er Hao near the Pratas Islands. Manila says the ship "
-              "has worked in its waters unauthorised for nine days."),
+              "the research ship Tan Suo Er Hao by the Pratas Islands. Manila says the ship "
+              "worked in its waters unauthorised for nine days."),
      "source": "Reuters · 6 December 2026", "scene": scene_waterjet},
     {"kicker": "PAKISTAN", "headline": "Hostage standoff at copper mine enters Sunday",
      "body": ("Balochistan Liberation Front fighters are holding about 30 hostages at the Reko "
@@ -211,8 +211,8 @@ CARDS = [
      "source": "BBC · 6 December 2026", "scene": scene_mine},
     {"kicker": "INDIA", "headline": "Escaped 'man-eater' tiger hunt enters second day",
      "body": ("Twenty-five teams with thermal drones are searching Chennai's 602-hectare Vandalur "
-              "Zoo for T37, a 12-year-old tiger that slipped its enclosure on Saturday. Villages "
-              "nearby are on red alert; goats were tied as bait."),
+              "Zoo for T37, a 12-year-old tiger that escaped on Saturday. Nearby villages are on "
+              "red alert; goats were tied as bait."),
      "source": "PTI · 6 December 2026", "scene": scene_tiger},
     {"kicker": "AUSTRALIA", "headline": "Birdsville to hit 46°C as heatwave grips the country",
      "body": ("Sydney cools after Friday's 40°C, but Birdsville in inland Queensland is forecast "
@@ -284,9 +284,9 @@ def main():
             d.line([(x - 12, yy + 4), (x - 12, yy + row_h - 10)], fill=RULE, width=1)
         text_w = col_w - 76
         d.text((x, yy), card["kicker"], font=font(SANS_B, 13), fill=TEAL)
-        hy = draw_text_block(d, x, yy + 18, card["headline"], font(SERIF_B, 19), text_w, 23)
+        hy = draw_text_block(d, x, yy + 17, card["headline"], font(SERIF_B, 19), text_w, 22)
         card["scene"](d, x + col_w - 68, yy + 10, 68)
-        by = draw_text_block(d, x, hy + 3, card["body"], font(SANS, 14), text_w, 18)
+        by = draw_text_block(d, x, hy + 2, card["body"], font(SANS, 14), text_w, 17)
         d.text((x, by + 2), card["source"], font=font(SANS_I, 12), fill=GREY)
         if row < 3:
             d.line([(x, yy + row_h - 7), (x + col_w, yy + row_h - 7)], fill=RULE, width=1)
