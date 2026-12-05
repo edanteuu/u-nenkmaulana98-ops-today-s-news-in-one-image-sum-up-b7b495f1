@@ -23,7 +23,7 @@ water-cannon clash, the Reko Diq hostage standoff, Chennai's escaped tiger
 T37, Australia's 46°C Sunday heat, the Sixers' one-wicket WBBL final win,
 the Singapore–KL flight-switch plan, Bondi's Sunday airspace curbs, and
 Delta Goodrem's Christmas premiere. Every story names its news source and
-the date 6 December 2026, and each carries a small drawn scene.
+the date 6 December 2026, and each carries a small drawn scene. All nine stories were checked against source reporting dated 6 December 2026 before the page was drawn.
 
 ## How to run
 
