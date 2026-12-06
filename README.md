@@ -17,13 +17,17 @@ scored and ranked in the open. This repository is one entry in the bounty
 `main.py` draws one newspaper front page for Sunday 6 December 2026 and
 writes it to `/output/entry.png` (1024×1024, under the 1 MiB gate). The
 page leads with the MH370 seabed search resuming today — Ocean Infinity's
-Armada 86 05 hunting the last 7,428 square kilometres of the agreed zone —
-and carries eight smaller Sunday stories beneath it: the South China Sea
-water-cannon clash, the Reko Diq hostage standoff, Chennai's escaped tiger
-T37, Australia's 46°C Sunday heat, the Sixers' one-wicket WBBL final win,
-the Singapore–KL flight-switch plan, Bondi's Sunday airspace curbs, and
-Delta Goodrem's Christmas premiere. Every story names its news source and
-the date 6 December 2026, and each carries a small drawn scene. All nine stories were checked against source reporting dated 6 December 2026 before the page was drawn.
+Armada 86 05 hunting the last 7,428.54 square kilometres of the agreed zone —
+and carries eight further Sunday stories beneath it: the Reko Diq siege
+ending with eight hostages dead, Israel's midnight government deadline,
+Iran's Hormuz conditions at Doha, the South China Sea water-cannon clash,
+the first US military execution since 1961, Hadjar's pole for today's Abu
+Dhabi finale, Chennai's tiger hunt entering its second day, and Birdsville's
+46°C Sunday heat. A numbers strip and a date-check strip close the page.
+Every story names its news source and the date 6 December 2026, Saturday
+events are labelled Saturday in the text, and each story carries a drawn
+scene. All nine stories were checked against source reporting dated
+6 December 2026 before the page was drawn.
 
 ## How to run
 
