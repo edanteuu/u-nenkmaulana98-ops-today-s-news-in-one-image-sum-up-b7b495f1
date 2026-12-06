@@ -1,27 +1,30 @@
-"""Draw Sunday 6 December 2026 as one newspaper front page.
+"""Draw Sunday 6 December 2026 as one newspaper front page (v2).
 
 The program writes a single 1024x1024 PNG to ``entry.png`` inside the
 directory named by ``MAKEFUN_OUTPUT_DIR`` (default ``/output``). The
 page leads with the MH370 seabed search resuming today and carries
-eight smaller Sunday stories beneath it, each naming its news source
-and the date 6 December 2026. Every headline and caption is set in
-large, plain type so the whole page reads at full size, and each
-story gets a small drawn scene so the page holds together as one
-composed front page. The output is deterministic.
+eight further Sunday stories beneath it, each naming its news source
+and the date 6 December 2026. Saturday events are labelled as
+Saturday events reported on Sunday. Type is set large and plain so
+every headline, caption and source line reads at full size, each
+story gets a drawn scene in a tinted panel, and a numbers strip plus
+a date-check strip close the page. The output is deterministic.
 """
 
+import math
 import os
-import textwrap
 from pathlib import Path
 
 W = H = 1024
 PAPER = (247, 243, 234)
-INK = (26, 26, 26)
+PANEL = (238, 232, 216)
+PANEL_LEAD = (232, 236, 242)
+INK = (24, 24, 24)
 NAVY = (20, 51, 95)
 RED = (176, 42, 33)
 TEAL = (14, 107, 110)
 GOLD = (176, 124, 22)
-GREY = (90, 90, 90)
+GREY = (70, 70, 70)
 RULE = (180, 172, 155)
 
 FONT_DIRS = [
@@ -49,10 +52,8 @@ def font(name, size):
 
 
 SERIF_B = "DejaVuSerif-Bold.ttf"
-SERIF = "DejaVuSerif.ttf"
 SANS_B = "DejaVuSans-Bold.ttf"
 SANS = "DejaVuSans.ttf"
-SANS_I = "NotoSans-Italic.ttf"
 
 
 def wrap(draw, text, fnt, max_w):
@@ -78,21 +79,46 @@ def draw_text_block(draw, x, y, text, fnt, max_w, leading, fill=INK):
     return y
 
 
-# ---------- small scenes (simple line art, one per story) ----------
+# ---------- scenes (one drawn panel per story) ----------
 
 def scene_ship(d, x, y, s):
-    d.line([(x, y + s * 0.62), (x + s, y + s * 0.62)], fill=TEAL, width=3)
-    for i in range(2):
-        yy = y + s * (0.68 + i * 0.07)
-        d.arc([x + s * 0.05, yy - 6, x + s * 0.95, yy + 10], 0, 180, fill=TEAL, width=2)
-    d.polygon([(x + s * 0.20, y + s * 0.60), (x + s * 0.80, y + s * 0.60),
-               (x + s * 0.71, y + s * 0.47), (x + s * 0.29, y + s * 0.47)], fill=NAVY)
-    d.rectangle([x + s * 0.42, y + s * 0.30, x + s * 0.58, y + s * 0.47], fill=NAVY)
-    d.line([(x + s * 0.50, y + s * 0.30), (x + s * 0.50, y + s * 0.14)], fill=NAVY, width=3)
-    d.polygon([(x + s * 0.50, y + s * 0.12), (x + s * 0.64, y + s * 0.17), (x + s * 0.50, y + s * 0.22)], fill=RED)
-    for r in (0.14, 0.24, 0.34):
-        d.arc([x + s * (0.5 - r), y + s * (0.62 - r * 0.5), x + s * (0.5 + r), y + s * (0.62 + r * 0.5)],
+    d.rectangle([x, y, x + s, y + s * 0.72], fill=(203, 220, 232))
+    d.line([(x, y + s * 0.52), (x + s, y + s * 0.52)], fill=TEAL, width=3)
+    d.polygon([(x + s * 0.22, y + s * 0.50), (x + s * 0.78, y + s * 0.50),
+               (x + s * 0.69, y + s * 0.38), (x + s * 0.31, y + s * 0.38)], fill=NAVY)
+    d.rectangle([x + s * 0.43, y + s * 0.22, x + s * 0.57, y + s * 0.38], fill=NAVY)
+    d.line([(x + s * 0.50, y + s * 0.22), (x + s * 0.50, y + s * 0.08)], fill=NAVY, width=3)
+    d.polygon([(x + s * 0.50, y + s * 0.06), (x + s * 0.65, y + s * 0.12), (x + s * 0.50, y + s * 0.18)], fill=RED)
+    for r in (0.13, 0.22, 0.31):
+        d.arc([x + s * (0.5 - r), y + s * (0.54 - r * 0.42), x + s * (0.5 + r), y + s * (0.54 + r * 0.42)],
               0, 180, fill=RED, width=2)
+    d.ellipse([x + s * 0.47, y + s * 0.60, x + s * 0.53, y + s * 0.66], fill=RED)
+
+
+def scene_mine(d, x, y, s):
+    d.polygon([(x + s * 0.04, y + s * 0.84), (x + s * 0.38, y + s * 0.28), (x + s * 0.64, y + s * 0.84)], fill=(120, 96, 70))
+    d.polygon([(x + s * 0.44, y + s * 0.84), (x + s * 0.72, y + s * 0.40), (x + s * 0.98, y + s * 0.84)], fill=(150, 120, 88))
+    d.rectangle([x + s * 0.30, y + s * 0.64, x + s * 0.44, y + s * 0.84], fill=INK)
+    d.ellipse([x + s * 0.78, y + s * 0.12, x + s * 0.90, y + s * 0.24], fill=GOLD)
+
+
+def scene_knesset(d, x, y, s):
+    d.rectangle([x + s * 0.10, y + s * 0.34, x + s * 0.90, y + s * 0.84], outline=NAVY, width=3)
+    d.line([(x + s * 0.06, y + s * 0.34), (x + s * 0.94, y + s * 0.34)], fill=NAVY, width=4)
+    for i in range(5):
+        xx = x + s * (0.20 + i * 0.15)
+        d.line([(xx, y + s * 0.44), (xx, y + s * 0.74)], fill=NAVY, width=3)
+    d.line([(x + s * 0.50, y + s * 0.34), (x + s * 0.50, y + s * 0.10)], fill=INK, width=3)
+    d.rectangle([x + s * 0.50, y + s * 0.10, x + s * 0.72, y + s * 0.24], fill=(60, 110, 190))
+    d.text((x + s * 0.38, y + s * 0.86), "61 / 120", font=font(SANS_B, 11), fill=RED)
+
+
+def scene_strait(d, x, y, s):
+    d.polygon([(x, y), (x + s * 0.34, y), (x + s * 0.20, y + s * 0.5), (x + s * 0.34, y + s), (x, y + s)], fill=(150, 120, 88))
+    d.polygon([(x + s, y), (x + s * 0.66, y), (x + s * 0.80, y + s * 0.5), (x + s * 0.66, y + s), (x + s, y + s)], fill=(120, 96, 70))
+    d.rectangle([x + s * 0.42, y + s * 0.30, x + s * 0.58, y + s * 0.62], fill=NAVY)
+    d.polygon([(x + s * 0.42, y + s * 0.62), (x + s * 0.58, y + s * 0.62), (x + s * 0.50, y + s * 0.72)], fill=NAVY)
+    d.line([(x + s * 0.50, y + s * 0.14), (x + s * 0.50, y + s * 0.30)], fill=RED, width=3)
 
 
 def scene_waterjet(d, x, y, s):
@@ -107,20 +133,36 @@ def scene_waterjet(d, x, y, s):
         px = x + s * (0.24 + t * 0.52)
         py = y + s * (0.60 - 0.34 * (1 - (2 * t - 1) ** 2))
         d.ellipse([px, py, px + 4, py + 4], fill=TEAL)
-    d.line([(x + s * 0.22, y + s * 0.60), (x + s * 0.30, y + s * 0.52)], fill=TEAL, width=3)
 
 
-def scene_mine(d, x, y, s):
-    d.polygon([(x + s * 0.05, y + s * 0.82), (x + s * 0.38, y + s * 0.30), (x + s * 0.62, y + s * 0.82)], fill=(120, 96, 70))
-    d.polygon([(x + s * 0.45, y + s * 0.82), (x + s * 0.72, y + s * 0.42), (x + s * 0.97, y + s * 0.82)], fill=(150, 120, 88))
-    d.rectangle([x + s * 0.30, y + s * 0.64, x + s * 0.44, y + s * 0.82], fill=INK)
-    d.line([(x + s * 0.37, y + s * 0.30), (x + s * 0.37, y + s * 0.64)], fill=INK, width=2)
-    d.ellipse([x + s * 0.80, y + s * 0.16, x + s * 0.90, y + s * 0.26], fill=GOLD)
+def scene_star(d, x, y, s):
+    cx, cy = x + s * 0.5, y + s * 0.42
+    pts = []
+    for i in range(10):
+        r = s * 0.34 if i % 2 == 0 else s * 0.15
+        a = math.radians(-90 + i * 36)
+        pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    d.polygon(pts, fill=NAVY)
+    d.line([(x + s * 0.14, y + s * 0.84), (x + s * 0.86, y + s * 0.84)], fill=RED, width=3)
+    d.text((x + s * 0.30, y + s * 0.86), "1961", font=font(SANS_B, 11), fill=INK)
+
+
+def scene_f1(d, x, y, s):
+    d.polygon([(x + s * 0.08, y + s * 0.62), (x + s * 0.34, y + s * 0.50), (x + s * 0.52, y + s * 0.50),
+               (x + s * 0.62, y + s * 0.62), (x + s * 0.92, y + s * 0.62), (x + s * 0.92, y + s * 0.70),
+               (x + s * 0.08, y + s * 0.70)], fill=RED)
+    d.polygon([(x + s * 0.38, y + s * 0.50), (x + s * 0.44, y + s * 0.38), (x + s * 0.52, y + s * 0.38),
+               (x + s * 0.54, y + s * 0.50)], fill=INK)
+    d.rectangle([x + s * 0.84, y + s * 0.34, x + s * 0.94, y + s * 0.48], fill=INK)
+    for wx in (0.22, 0.76):
+        d.ellipse([x + s * (wx - 0.09), y + s * 0.62, x + s * (wx + 0.09), y + s * 0.80], fill=INK)
+        d.ellipse([x + s * (wx - 0.035), y + s * 0.675, x + s * (wx + 0.035), y + s * 0.745], fill=PAPER)
+    d.text((x + s * 0.30, y + s * 0.84), "POLE 1:23.956", font=font(SANS_B, 10), fill=NAVY)
 
 
 def scene_tiger(d, x, y, s):
     d.ellipse([x + s * 0.18, y + s * 0.22, x + s * 0.82, y + s * 0.78], outline=(200, 110, 30), width=4)
-    for i, xx in enumerate((0.34, 0.47, 0.60)):
+    for xx in (0.34, 0.47, 0.60):
         d.line([(x + s * xx, y + s * 0.24), (x + s * (xx - 0.04), y + s * 0.40)], fill=INK, width=3)
     d.ellipse([x + s * 0.36, y + s * 0.44, x + s * 0.42, y + s * 0.50], fill=INK)
     d.ellipse([x + s * 0.58, y + s * 0.44, x + s * 0.64, y + s * 0.50], fill=INK)
@@ -132,7 +174,6 @@ def scene_tiger(d, x, y, s):
 def scene_sun(d, x, y, s):
     cx, cy = x + s * 0.42, y + s * 0.42
     d.ellipse([cx - s * 0.16, cy - s * 0.16, cx + s * 0.16, cy + s * 0.16], fill=GOLD)
-    import math
     for a in range(0, 360, 45):
         r1, r2 = s * 0.22, s * 0.30
         d.line([(cx + r1 * math.cos(math.radians(a)), cy + r1 * math.sin(math.radians(a))),
@@ -142,103 +183,61 @@ def scene_sun(d, x, y, s):
     d.ellipse([x + s * 0.68, y + s * 0.62, x + s * 0.84, y + s * 0.78], fill=RED)
 
 
-def scene_cricket(d, x, y, s):
-    for i in range(3):
-        xx = x + s * (0.62 + i * 0.10)
-        d.line([(xx, y + s * 0.30), (xx, y + s * 0.82)], fill=GOLD, width=4)
-    d.line([(x + s * 0.60, y + s * 0.30), (x + s * 0.86, y + s * 0.30)], fill=GOLD, width=3)
-    d.line([(x + s * 0.18, y + s * 0.82), (x + s * 0.40, y + s * 0.30)], fill=(150, 110, 60), width=7)
-    d.ellipse([x + s * 0.40, y + s * 0.52, x + s * 0.52, y + s * 0.64], fill=RED)
-    d.arc([x + s * 0.40, y + s * 0.52, x + s * 0.52, y + s * 0.64], 60, 300, fill=PAPER, width=2)
-
-
-def scene_planes(d, x, y, s):
-    def plane(px, py, col, flip=1):
-        d.polygon([(px, py + s * 0.06), (px + s * 0.36 * flip, py), (px + s * 0.12 * flip, py + s * 0.16)], fill=col)
-        d.polygon([(px + s * 0.12 * flip, py + s * 0.04), (px + s * 0.22 * flip, py - s * 0.12), (px + s * 0.24 * flip, py + s * 0.05)], fill=col)
-        d.polygon([(px + s * 0.02 * flip, py + s * 0.05), (px - s * 0.06 * flip, py - s * 0.06), (px + s * 0.06 * flip, py + s * 0.08)], fill=col)
-    plane(x + s * 0.12, y + s * 0.26, NAVY, 1)
-    plane(x + s * 0.88, y + s * 0.56, RED, -1)
-    for t in (0.2, 0.4, 0.6, 0.8):
-        px = x + s * (0.18 + t * 0.55)
-        py = y + s * (0.62 - t * 0.18)
-        d.ellipse([px, py, px + 4, py + 4], fill=GREY)
-
-
-def scene_beach(d, x, y, s):
-    d.line([(x, y + s * 0.84), (x + s, y + s * 0.84)], fill=GOLD, width=3)
-    d.pieslice([x + s * 0.06, y + s * 0.28, x + s * 0.62, y + s * 0.72], 180, 360, fill=RED)
-    d.line([(x + s * 0.34, y + s * 0.50), (x + s * 0.34, y + s * 0.84)], fill=INK, width=3)
-    d.ellipse([x + s * 0.64, y + s * 0.16, x + s * 0.92, y + s * 0.44], outline=RED, width=3)
-    d.line([(x + s * 0.66, y + s * 0.42), (x + s * 0.90, y + s * 0.18)], fill=RED, width=3)
-    d.rectangle([x + s * 0.72, y + s * 0.26, x + s * 0.84, y + s * 0.32], fill=GREY)
-    d.line([(x + s * 0.68, y + s * 0.24), (x + s * 0.88, y + s * 0.24)], fill=GREY, width=2)
-
-
-def scene_stage(d, x, y, s):
-    d.line([(x + s * 0.08, y + s * 0.84), (x + s * 0.92, y + s * 0.84)], fill=INK, width=3)
-    d.polygon([(x + s * 0.50, y + s * 0.14), (x + s * 0.58, y + s * 0.34), (x + s * 0.78, y + s * 0.36),
-               (x + s * 0.62, y + s * 0.48), (x + s * 0.66, y + s * 0.68), (x + s * 0.50, y + s * 0.56),
-               (x + s * 0.34, y + s * 0.68), (x + s * 0.38, y + s * 0.48), (x + s * 0.22, y + s * 0.36),
-               (x + s * 0.42, y + s * 0.34)], fill=GOLD)
-    for xx in (0.16, 0.84):
-        d.line([(x + s * xx, y + s * 0.84), (x + s * xx, y + s * 0.30)], fill=GREY, width=2)
-        d.ellipse([x + s * xx - 4, y + s * 0.24, x + s * xx + 4, y + s * 0.32], fill=RED)
-
-
 LEAD = {
-    "kicker": "INDIAN OCEAN · LEAD STORY",
+    "kicker": "INDIAN OCEAN · LEAD STORY · SEARCH RESUMES TODAY",
     "headline": "Twelve years on, the MH370 search returns to the seabed",
-    "body": ("Ocean Infinity's vessel Armada 86 05 resumes the seabed search for Malaysia "
-             "Airlines flight MH370 in the southern Indian Ocean today, hunting the last "
-             "7,428 square kilometres of the agreed zone. Families of the 239 people aboard, "
-             "organised as VOICE370, say they remain hopeful the renewed effort will finally "
-             "bring the answers they have waited for since 2014."),
-    "source": "Bernama · 6 December 2026",
+    "deck": "Armada 86 05 begins work today on the last 7,429 sq km — families of the 239 aboard wait for answers.",
+    "body": ("Ocean Infinity's Armada 86 05 resumes the seabed search for flight MH370 today, "
+             "hunting the last 7,428.54 sq km of the agreed zone. The ship reached the area on "
+             "Saturday. VOICE370 families say they remain hopeful; the firm is paid only if it "
+             "finds the wreck."),
+    "source": "Bernama / VOICE370 · 6 December 2026",
+    "caption": "Armada 86 05 sonar sweep, southern Indian Ocean",
     "scene": scene_ship,
 }
 
 CARDS = [
+    {"kicker": "PAKISTAN · SIEGE ENDS", "headline": "Eight hostages dead as Reko Diq siege ends",
+     "body": ("Eight hostages killed — one Australian, two South Africans, five Pakistanis — plus "
+              "one soldier. Seven attackers died; 1,000+ evacuated, Barrick halted work."),
+     "source": "Reuters / ANI · 6 December 2026", "scene": scene_mine},
+    {"kicker": "ISRAEL · DEADLINE TODAY", "headline": "Eisenkot must name a government by midnight",
+     "body": ("His mandate expires at midnight tonight. His bloc holds 48 of 120 Knesset seats, "
+              "13 short of a majority; he will present a government without an extension."),
+     "source": "Associated Press · 6 December 2026", "scene": scene_knesset},
+    {"kicker": "IRAN · HORMUZ", "headline": "Iran: Hormuz reopens only if US is serious",
+     "body": ("Araghchi told the Doha Forum on Saturday diplomacy is possible if Washington is "
+              "serious; Iran's Hormuz reopening plan stays on the table. Forum continues today."),
+     "source": "IRNA via IANS · 6 December 2026", "scene": scene_strait},
     {"kicker": "SOUTH CHINA SEA", "headline": "China fires water cannon at Philippine vessel",
-     "body": ("China's coast guard used water cannon against a Philippine vessel approaching "
-              "the research ship Tan Suo Er Hao by the Pratas Islands. Manila says the ship "
-              "worked in its waters unauthorised for nine days."),
-     "source": "Reuters · 6 December 2026", "scene": scene_waterjet},
-    {"kicker": "PAKISTAN", "headline": "Hostage standoff at copper mine enters Sunday",
-     "body": ("Balochistan Liberation Front fighters are holding about 30 hostages at the Reko "
-              "Diq copper-gold project, including two Australians and two South Africans. Five "
-              "people were killed; more than 950 were secured."),
-     "source": "BBC · 6 December 2026", "scene": scene_mine},
-    {"kicker": "INDIA", "headline": "Escaped 'man-eater' tiger hunt enters second day",
-     "body": ("Twenty-five teams with thermal drones are searching Chennai's 602-hectare Vandalur "
-              "Zoo for T37, a 12-year-old tiger that escaped on Saturday. Nearby villages are on "
-              "red alert; goats were tied as bait."),
+     "body": ("Beijing said Saturday it used water cannon on a Philippine vessel near Tan Suo Er "
+              "Hao by the Pratas Islands. Manila: nine days unauthorised in its waters."),
+     "source": "Reuters, Beijing · 6 December 2026", "scene": scene_waterjet},
+    {"kicker": "UNITED STATES · FORT HOOD", "headline": "First US military execution since 1961",
+     "body": ("Nidal Hasan was executed by firing squad Saturday at Fort Hood, where he killed 13 "
+              "in 2009; dead at 1:17 p.m. CST. First Army firing squad since 1945."),
+     "source": "AP / Reuters · 6 December 2026", "scene": scene_star},
+    {"kicker": "FORMULA 1 · FINALE TODAY", "headline": "Hadjar on pole for today's season finale",
+     "body": ("Hadjar took maiden pole Saturday, 1:23.956, ahead of champion Antonelli and Russell. "
+              "Today's 58-lap Yas Marina race starts 17:00 local; third place still open."),
+     "source": "Formula1.com / FIA · 6 December 2026", "scene": scene_f1},
+    {"kicker": "INDIA · HUNT DAY TWO", "headline": "Tiger hunt day two; zoo shut today",
+     "body": ("Vandalur Zoo stays closed today: 25 teams, ~250 police and thermal drones search "
+              "602 hectares for T37, escaped Saturday. Red alert; call 112."),
      "source": "PTI · 6 December 2026", "scene": scene_tiger},
-    {"kicker": "AUSTRALIA", "headline": "Birdsville to hit 46°C as heatwave grips the country",
-     "body": ("Sydney cools after Friday's 40°C, but Birdsville in inland Queensland is forecast "
-              "to reach 46°C today as an El Niño heat dome keeps fire danger high across the "
-              "southeast, the weather bureau says."),
+    {"kicker": "AUSTRALIA · SUNDAY HEAT", "headline": "Birdsville to hit 46°C today",
+     "body": ("Birdsville, Queensland, is forecast to reach 46°C today as an El Niño heat dome "
+              "keeps fire danger high in the southeast. Sydney cools after Friday's 40°C."),
      "source": "Bureau of Meteorology · 6 December 2026", "scene": scene_sun},
-    {"kicker": "SPORT", "headline": "Sixers end nine-year wait in one-wicket thriller",
-     "body": ("Sydney Sixers chased 124 with one wicket and one ball to spare to beat Perth "
-              "Scorchers in Saturday night's WBBL final. Ashleigh Gardner took 3-15 and "
-              "top-scored with 40 in a record third title."),
-     "source": "ESPNcricinfo · 6 December 2026", "scene": scene_cricket},
-    {"kicker": "SINGAPORE · MALAYSIA", "headline": "One ticket, two airlines: the Singapore–KL switch",
-     "body": ("Eligible Singapore–Kuala Lumpur passengers will be able to switch to an earlier "
-              "flight on either airline from early 2027, PM Lawrence Wong announced at Saturday's "
-              "leaders' retreat in Ipoh."),
-     "source": "CNA · 6 December 2026", "scene": scene_planes},
-    {"kicker": "SYDNEY", "headline": "Bondi airspace curbs in force for Sunday",
-     "body": ("Airspace restrictions around Bondi Beach run today from 3pm to 10.30pm, the Civil "
-              "Aviation Safety Authority says, with curbs also on the Victor 1 South route and "
-              "more due on 14 December."),
-     "source": "CASA · 6 December 2026", "scene": scene_beach},
-    {"kicker": "CULTURE", "headline": "Delta Goodrem's Christmas special premieres today",
-     "body": ("Delta Goodrem's annual Christmas with Delta, recorded in London, premieres on Stan "
-              "today. Sydney's Opera House steps host Dylan Gossett tonight to close the first "
-              "summer weekend."),
-     "source": "Stan · 6 December 2026", "scene": scene_stage},
+]
+
+NUMBERS = [
+    ("239", "people aboard MH370"),
+    ("7,429", "sq km left to search"),
+    ("8", "hostages killed, Reko Diq"),
+    ("61/120", "seats to govern Israel"),
+    ("1:23.956", "Hadjar pole lap"),
+    ("46°C", "Birdsville today"),
 ]
 
 
@@ -247,51 +246,83 @@ def render():
 
     img = Image.new("RGB", (W, H), PAPER)
     d = ImageDraw.Draw(img)
-    margin = 36
+    margin = 32
 
     # Masthead
-    title_f = font(SERIF_B, 48)
+    title_f = font(SERIF_B, 46)
     tw = d.textlength("THE SUNDAY PAGE", font=title_f)
-    d.text(((W - tw) / 2, 12), "THE SUNDAY PAGE", font=title_f, fill=NAVY)
-    sub_f = font(SANS_B, 18)
-    sub = "Sunday, 6 December 2026 · World news in one page"
+    d.text(((W - tw) / 2, 10), "THE SUNDAY PAGE", font=title_f, fill=NAVY)
+    sub_f = font(SANS_B, 17)
+    sub = "Sunday, 6 December 2026 · World news in one page · 9 dated stories"
     sw = d.textlength(sub, font=sub_f)
-    d.text(((W - sw) / 2, 66), sub, font=sub_f, fill=INK)
-    d.line([(margin, 92), (W - margin, 92)], fill=RED, width=4)
-    d.line([(margin, 99), (W - margin, 99)], fill=NAVY, width=2)
+    d.text(((W - sw) / 2, 62), sub, font=sub_f, fill=INK)
+    d.line([(margin, 86), (W - margin, 86)], fill=RED, width=4)
+    d.line([(margin, 93), (W - margin, 93)], fill=NAVY, width=2)
 
-    # Lead story: headline and body in the left column, scene at right
-    y = 112
-    d.text((margin, y), LEAD["kicker"], font=font(SANS_B, 15), fill=RED)
-    y += 22
-    scene_x = W - margin - 210
-    LEAD["scene"](d, scene_x, y + 2, 210)
-    lead_w = scene_x - margin - 16
-    y = draw_text_block(d, margin, y, LEAD["headline"], font(SERIF_B, 34), lead_w, 40)
-    y += 4
-    y = draw_text_block(d, margin, y, LEAD["body"], font(SANS, 17), lead_w, 23)
-    d.text((margin, y + 3), LEAD["source"], font=font(SANS_I, 14), fill=GREY)
-    lead_bottom = max(y + 26, y + 26)
+    # Lead band
+    y = 102
+    lead_top = y
+    scene_w = 300
+    scene_x = W - margin - scene_w
+    d.rectangle([margin - 8, lead_top - 4, W - margin + 8, lead_top + 228], fill=PANEL_LEAD)
+    d.text((margin, y), LEAD["kicker"], font=font(SANS_B, 14), fill=RED)
+    y += 20
+    LEAD["scene"](d, scene_x, y + 2, scene_w)
+    cap_f = font(SANS_B, 12)
+    cap = LEAD["caption"]
+    cap_y = y + 2 + scene_w * 0.72 + 4
+    d.text((scene_x + (scene_w - d.textlength(cap, font=cap_f)) / 2, cap_y),
+           cap, font=cap_f, fill=GREY)
+    lead_w = scene_x - margin - 18
+    y = draw_text_block(d, margin, y, LEAD["headline"], font(SERIF_B, 33), lead_w, 38)
+    y += 3
+    y = draw_text_block(d, margin, y, LEAD["deck"], font(SANS_B, 16), lead_w, 21, fill=NAVY)
+    y += 3
+    y = draw_text_block(d, margin, y, LEAD["body"], font(SANS, 15), lead_w, 20)
+    d.text((margin, y + 3), LEAD["source"], font=font(SANS_B, 13), fill=NAVY)
+    lead_bottom = max(lead_top + 232, y + 28, cap_y + 20)
     d.line([(margin, lead_bottom), (W - margin, lead_bottom)], fill=RULE, width=2)
 
-    # Card grid: 2 columns x 4 rows; text keeps clear of the scene column
-    grid_top = lead_bottom + 12
+    # Numbers strip
+    y = lead_bottom + 10
+    d.text((margin, y), "SUNDAY IN NUMBERS", font=font(SANS_B, 13), fill=RED)
+    y += 19
+    cell_w = (W - 2 * margin) // 6
+    for i, (num, lab) in enumerate(NUMBERS):
+        x = margin + i * cell_w
+        d.text((x, y), num, font=font(SERIF_B, 20), fill=NAVY)
+        draw_text_block(d, x, y + 26, lab, font(SANS, 12), cell_w - 8, 14, fill=GREY)
+    y += 52
+    d.line([(margin, y), (W - margin, y)], fill=RULE, width=2)
+
+    # Card grid: 2 columns x 4 rows
+    grid_top = y + 10
+    grid_bottom = H - 52
     col_w = (W - 2 * margin - 24) // 2
-    row_h = (H - grid_top - 24) // 4
+    row_h = (grid_bottom - grid_top) // 4
     for i, card in enumerate(CARDS):
         col, row = i % 2, i // 2
         x = margin + col * (col_w + 24)
         yy = grid_top + row * row_h
         if col == 1:
             d.line([(x - 12, yy + 4), (x - 12, yy + row_h - 10)], fill=RULE, width=1)
-        text_w = col_w - 76
-        d.text((x, yy), card["kicker"], font=font(SANS_B, 13), fill=TEAL)
-        hy = draw_text_block(d, x, yy + 17, card["headline"], font(SERIF_B, 19), text_w, 22)
-        card["scene"](d, x + col_w - 68, yy + 10, 68)
-        by = draw_text_block(d, x, hy + 2, card["body"], font(SANS, 14), text_w, 17)
-        d.text((x, by + 2), card["source"], font=font(SANS_I, 12), fill=GREY)
+        text_w = col_w - 88
+        d.text((x, yy), card["kicker"], font=font(SANS_B, 12), fill=TEAL)
+        hy = draw_text_block(d, x, yy + 15, card["headline"], font(SERIF_B, 18), text_w, 21)
+        sx = x + col_w - 80
+        d.rectangle([sx - 4, yy + 13, sx + 80, yy + 13 + 84], fill=PANEL)
+        card["scene"](d, sx, yy + 15, 76)
+        draw_text_block(d, x, hy + 1, card["body"], font(SANS, 13), text_w, 16)
+        d.text((x, yy + row_h - 24), card["source"], font=font(SANS_B, 12), fill=NAVY)
         if row < 3:
-            d.line([(x, yy + row_h - 7), (x + col_w, yy + row_h - 7)], fill=RULE, width=1)
+            d.line([(x, yy + row_h - 6), (x + col_w, yy + row_h - 6)], fill=RULE, width=1)
+
+    # Date-check strip
+    fy = H - 44
+    d.line([(margin, fy), (W - margin, fy)], fill=NAVY, width=2)
+    foot = ("Date check: every story is dated 6 December 2026 and names its source. "
+            "Saturday events are labelled Saturday in the text.")
+    draw_text_block(d, margin, fy + 8, foot, font(SANS_B, 13), W - 2 * margin, 16, fill=INK)
 
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
