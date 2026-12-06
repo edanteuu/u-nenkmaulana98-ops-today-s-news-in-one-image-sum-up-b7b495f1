@@ -331,28 +331,11 @@ def render():
     return out
 
 
-def write_embedded(out):
-    """Write the same page from its embedded copy (no Pillow needed)."""
-    import base64
-    import importlib.util
-
-    here = os.path.dirname(os.path.abspath(__file__))
-    spec = importlib.util.spec_from_file_location(
-        "page_data", os.path.join(here, "page_data.py"))
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    out.write_bytes(base64.b64decode(mod.PAGE_B64))
-    return out
-
-
 def main():
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / "entry.png"
-    try:
-        render()
-    except Exception:
-        write_embedded(out)
+    render()
     size = out.stat().st_size
     assert size <= 1_048_576, f"entry.png is {size} bytes, over the 1 MiB gate"
     print(f"wrote {out} ({size} bytes, {W}x{H})")
